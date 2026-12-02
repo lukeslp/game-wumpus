@@ -6,7 +6,6 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Hunt the Wumpus | Classic Cave Adventure Game</title>
     <meta name="description" content="Navigate dangerous caverns filled with pits, bats, and the fearsome Wumpus. A modern minimalist remake of the 1973 classic." />
@@ -16,21 +15,21 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Hunt the Wumpus - Classic Cave Adventure Game" />
     <meta property="og:description" content="Navigate dangerous caverns filled with pits, bats, and the fearsome Wumpus. A modern minimalist remake of the 1973 classic." />
-    <meta property="og:image" content="/games/wumpus/social-card.png" />
+    <meta property="og:image" content="https://dr.eamer.dev/games/wumpus/social-card.png" />
     <meta property="og:url" content="https://dr.eamer.dev/games/wumpus/" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Hunt the Wumpus - Classic Cave Adventure Game" />
     <meta name="twitter:description" content="Navigate dangerous caverns filled with pits, bats, and the fearsome Wumpus. A modern minimalist remake of the 1973 classic." />
-    <meta name="twitter:image" content="/games/wumpus/social-card.png" />
+    <meta name="twitter:image" content="https://dr.eamer.dev/games/wumpus/social-card.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/games/wumpus/style.css" />
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <div class="app-shell">
@@ -101,12 +100,11 @@
         <p>
           Each room hides hazards. A <strong>stench</strong> means the Wumpus lurks nearby,
           a <strong>breeze</strong> hints at a pit, and fluttering wings mark <strong>bats</strong>
-          who will whisk you elsewhere. Plot an arrow through up to five rooms — if your aim drifts, the arrow ricochets.
+          who will whisk you elsewhere. Plot an arrow through up to five rooms. If your aim drifts, the arrow ricochets.
         </p>
       </section>
     </div>
-    <script src="/games/shared/save-state.js"></script>
-    <script src="/games/wumpus/app.js" type="module"></script>
+    <script src="./app.js" type="module"></script>
     <!-- GoatCounter Analytics -->
     <script data-goatcounter="https://stats.dr.eamer.dev/count"
             async src="https://stats.dr.eamer.dev/count.js"></script>

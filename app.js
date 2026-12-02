@@ -76,10 +76,10 @@ const roomNodes = new Map();
 /**
  * Room positions as a Schlegel diagram of the dodecahedron.
  * Four concentric pentagons where visual adjacency matches graph adjacency.
- *   Ring 1 (outer):  1, 2, 3, 4, 5   — the outer pentagon
- *   Ring 2:          8,10,12,14, 6   — each bridges one Ring 1 node to two Ring 3 nodes
- *   Ring 3:          9,11,13,15, 7   — each bridges two Ring 2 nodes to one Ring 4 node
- *   Ring 4 (inner): 18,19,20,16,17   — the inner pentagon
+ *   Ring 1 (outer):  1, 2, 3, 4, 5   - the outer pentagon
+ *   Ring 2:          8,10,12,14, 6   - each bridges one Ring 1 node to two Ring 3 nodes
+ *   Ring 3:          9,11,13,15, 7   - each bridges two Ring 2 nodes to one Ring 4 node
+ *   Ring 4 (inner): 18,19,20,16,17   - the inner pentagon
  */
 const ROOM_POSITIONS = {
   1:  { x: 50.0, y:  5.0 },
@@ -347,7 +347,7 @@ function fireShot() {
     }
 
     if (arrowRoom === state.wumpus) {
-      addLog('A horrible scream echoes — the Wumpus is dead!', true);
+      addLog('A horrible scream echoes. The Wumpus is dead!', true);
       winGame();
       clearShot();
       updateUI();
@@ -556,35 +556,3 @@ function bindControls() {
 buildCave();
 bindControls();
 startGame();
-
-// === Save/Load Functionality ===
-const saveManager = new SaveStateManager('wumpus');
-
-function getGameState() {
-  return {
-    mode: state.mode,
-    arrowCount: state.arrowCount,
-    turnCount: state.turnCount,
-    visited: state.visited,
-    player: state.player,
-    wumpus: state.wumpus,
-    pits: state.pits,
-    bats: state.bats,
-    log: state.log,
-    shotPath: state.shotPath,
-    gameOver: state.gameOver,
-    outcome: state.outcome,
-  };
-}
-
-function setGameState(saved) {
-  Object.assign(state, saved);
-  renderLog();
-  updateUI();
-}
-
-// Add save/load buttons to header
-const header = document.querySelector('header');
-if (header && typeof createSaveUI === 'function') {
-  createSaveUI(saveManager, getGameState, setGameState, header);
-}
