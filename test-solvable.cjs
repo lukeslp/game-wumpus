@@ -25,10 +25,10 @@
  *     distance to the Wumpus in my own copy of the cave;
  *   - endings: that shot wins; a shot that passes no Wumpus does not, nor
  *     one that ends in a room next to the Wumpus; a walk
- *     into the Wumpus or a pit loses; after five misses no arrow is left and
- *     the game is not won (the game text does not say what an empty quiver
- *     means, so either a loss or a game that goes on is accepted, and the
- *     run says which it saw); a hit with the last arrow still wins;
+ *     into the Wumpus or a pit loses; five misses lose (the game text does
+ *     not say what an empty quiver means; the 1973 game ends there, and a
+ *     hunt that can no longer be won has to end, so I require a loss); a hit
+ *     with the last arrow still wins;
  *   - bats: a flight ends in a room the rules allow, a forced chain of
  *     bat-to-bat flights stops after ten, in the room the tenth flight
  *     reaches, and the game plays on afterwards;
@@ -64,7 +64,9 @@ const APP_SRC = fs.readFileSync(path.join(HERE, 'app.js'), 'utf8');
 const HTML_SRC = fs.readFileSync(path.join(HERE, 'index.html'), 'utf8');
 
 // Seeds that always run, whatever --seeds says: [seed, why].
-const REGRESSION = [];
+const REGRESSION = [
+  [1, 'five misses must end the hunt (the game went on with no arrows and no way to win)'],
+];
 
 function argValue(name, fallback) {
   const i = process.argv.indexOf(name);
@@ -306,11 +308,7 @@ function afterShot(G, s, rooms) {
   (function fly(at, i) {
     if (i === rooms.length) {
       // "Miss, and the Wumpus might relocate": it stays or steps next door.
-      // With the last arrow gone the rules as written allow the game to end or go on.
-      for (const w of [s.wumpus, ...G[s.wumpus]]) {
-        out.add(ending(s.player, w, left, w === s.player ? 'Doomed' : 'Exploring'));
-        if (left === 0) out.add(ending(s.player, w, left, 'Doomed'));
-      }
+      for (const w of [s.wumpus, ...G[s.wumpus]]) out.add(ending(s.player, w, left, w === s.player || left === 0 ? 'Doomed' : 'Exploring'));
       return;
     }
     for (const next of G[at].includes(rooms[i]) ? [rooms[i]] : G[at]) {
@@ -418,7 +416,7 @@ function chains(from) {
 const CHAINS = Object.fromEntries(ROOMS.map((r) => [r, chains(r)]));
 const drawFor = (list, item) => (list.indexOf(item) + 0.5) / list.length;
 
-const info = { emptyQuiverEnds: 0, emptyQuiverGoesOn: 0, nearShots: 0, starts: new Set(), lairs: new Set(), quiet: 0, shotLengths: [0, 0, 0, 0, 0, 0], walkedIntoWumpus: 0, walkedIntoPit: 0, batRides: 0, soakActions: 0, saves: 0, ricochets: [0, 0, 0], wumpusMoved: 0, misses: 0, noSafeWalk: 0 };
+const info = { nearShots: 0, starts: new Set(), lairs: new Set(), quiet: 0, shotLengths: [0, 0, 0, 0, 0, 0], walkedIntoWumpus: 0, walkedIntoPit: 0, batRides: 0, soakActions: 0, saves: 0, ricochets: [0, 0, 0], wumpusMoved: 0, misses: 0, noSafeWalk: 0 };
 
 function checkDeal(seed, isLoadDeal) {
   const where = isLoadDeal ? 'the cave dealt on page load (seed 0)' : `game seed ${seed}`;
@@ -546,19 +544,13 @@ function checkDeal(seed, isLoadDeal) {
     }
   }
 
-  // five misses leave no arrows and no win; a hit with the fifth arrow wins
+  // five misses lose; a hit with the fifth arrow wins
   if (missPath) {
     page.restore(deal);
     for (let k = 1; k <= 5; k++) {
       page.force(0); page.shoot(missPath);
-      const a = page.snap(), want = ending(deal.player, deal.wumpus, 5 - k, 'Exploring');
-      if (k === 5 && endingOf(a) === ending(deal.player, deal.wumpus, 0, 'Doomed')) { info.emptyQuiverEnds++; break; }
-      if (endingOf(a) !== want) { fail(where, `after ${k} missed arrow(s) the game is ${endingOf(a)}, expected ${want}`, { deal }); return; }
-      if (k === 5) {
-        info.emptyQuiverGoesOn++;
-        page.shoot(missPath);
-        if (endingOf(page.snap()) !== want || page.snap().turnCount !== a.turnCount) { fail(where, 'a shot with no arrows left changed the game', { deal }); return; }
-      }
+      const a = page.snap(), want = ending(deal.player, deal.wumpus, 5 - k, k === 5 ? 'Doomed' : 'Exploring');
+      if (endingOf(a) !== want) { fail(where, `after ${k} missed arrow(s) the game is ${endingOf(a)}, expected ${want}${k === 5 ? ' (no arrows are left, so the hunt cannot be won)' : ''}`, { deal }); return; }
     }
     if (!checkDisplay(`${where} out of arrows`, page.snap())) return;
     page.restore(deal);
@@ -752,7 +744,6 @@ if (N >= 200) {
 const secs = ((Date.now() - started) / 1000).toFixed(1);
 const games = seeds.length + 1;
 console.log(`  ${games} caves: winning shot of 1/2/3/4/5 rooms in ${info.shotLengths.slice(1).join('/')}; walked into the Wumpus ${info.walkedIntoWumpus} times and into a pit ${info.walkedIntoPit} times; ${info.batRides} bat rides; ${info.soakActions} random actions (${info.misses} clean misses, the Wumpus moved after ${info.wumpusMoved}, ${info.misses ? ((100 * info.wumpusMoved) / info.misses).toFixed(1) : 0}%); ${info.saves} save and load round trips; ${info.nearShots} shots ending next to the Wumpus; ${info.noSafeWalk} caves with no hazard-free exit from the start room`);
-console.log(`  after the fifth miss: the game ended in ${info.emptyQuiverEnds} caves and went on, with no arrow left and no way to win, in ${info.emptyQuiverGoesOn}`);
 if (OUT) fs.writeFileSync(OUT, JSON.stringify(failures, null, 2) + '\n');
 console.log(failures.length ? `${failures.length} failure(s) in ${checked} checks (${games} caves) in ${secs}s` : `solvable: all ${checked} checks passed (${games} caves dealt, each winnable) in ${secs}s`);
 process.exit(failures.length ? 1 : 0);

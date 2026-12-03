@@ -364,6 +364,10 @@ function fireShot() {
   clearShot();
   addLog('Arrow clatters harmlessly.');
   maybeMoveWumpus();
+  // With no arrows left the Wumpus can never be killed, so the hunt ends here.
+  if (!state.gameOver && state.arrowCount <= 0) {
+    loseGame('Your last arrow is spent. The hunt is over.');
+  }
   updateUI();
 }
 
