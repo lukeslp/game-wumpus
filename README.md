@@ -35,6 +35,14 @@ Switch to Aim mode, click up to five rooms to plot an arrow path, then fire. If 
 - `prefers-reduced-motion` respected
 - Save/load via localStorage
 
+## Tests
+
+`node test-solvable.cjs` plays the game in Node with nothing to install. It deals seeded caves
+through the page's own New Cavern button and checks each against the rules above: the cave's
+shape, six different rooms for you and the hazards, a winning shot from the start, true clues,
+ricochets, bats, the end of the game, and save and load. `--seeds N` sets the number of caves
+(1,000 by default, about five seconds). It exits 1 on any failure.
+
 ## Credits
 
 Original game design by Gregory Yob (1973).
