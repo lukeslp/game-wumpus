@@ -464,7 +464,7 @@ function checkDeal(seed, isLoadDeal) {
   for (const act of [() => page.move(G[won.player][0]), () => page.key('w'), () => page.shoot([G[won.player][0]]), () => { page.mode('shoot'); page.click(1); }]) {
     act();
     const now = page.snap();
-    if (now.player !== won.player || now.arrowCount !== won.arrowCount || now.turnCount !== won.turnCount || now.outcome !== 'Victory' || now.shotPath.length) return fail(where, 'the game changed after it was won', { deal });
+    if (now.mode !== won.mode || now.player !== won.player || now.arrowCount !== won.arrowCount || now.turnCount !== won.turnCount || now.outcome !== 'Victory' || now.shotPath.length) return fail(where, 'the game changed after it was won', { deal });
   }
 
   // a shot that passes no Wumpus does not win; the Wumpus held still
@@ -574,7 +574,7 @@ function checkDeal(seed, isLoadDeal) {
     if (before.gameOver) {
       [() => page.move(pick(ROOMS)), () => page.key(pick(['w', 'a', 's'])), () => page.shoot([pick(ROOMS)])][Math.floor(rnd() * 3)]();
       const a = page.snap();
-      if (JSON.stringify({ ...a, log: 0, mode: 0 }) !== JSON.stringify({ ...before, log: 0, mode: 0 })) return fail(tag, 'the game changed after it was over', { deal, before });
+      if (JSON.stringify({ ...a, log: 0 }) !== JSON.stringify({ ...before, log: 0 })) return fail(tag, 'the game changed after it was over', { deal, before });
       break;
     } else if (roll < 0.05) {
       const room = pick(ROOMS.filter((r) => r !== before.player && !G[before.player].includes(r)));

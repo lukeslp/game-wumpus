@@ -534,7 +534,10 @@ function updateUI() {
  */
 function bindControls() {
   modeButtons.forEach((btn) => {
-    btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    btn.addEventListener('click', () => {
+      if (state.gameOver) return;
+      setMode(btn.dataset.mode);
+    });
   });
   restartBtn.addEventListener('click', startGame);
   fireShotBtn.addEventListener('click', fireShot);
